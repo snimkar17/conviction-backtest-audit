@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conviction homepage strategy audit</title>
+<meta name="claude:search" content="An interactive, independent audit of the example SMH chip-stock strategy on Conviction's homepage, made as a Quantitative Engineer job application. Readers hover charts, rebuild the strategy 48 ways, watch five backtest integrity checks and a pre-deploy trust card update live, and drag a look-ahead slider to see how future-peeking news inflates a backtest. Styled as a ruled report with charts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#111,#eeebe6);--mute:light-dark(#5b5650,#a39d95);--panel:light-dark(#fff,#221f1c);--rule:light-dark(#111,#eeebe6);--line:light-dark(#d4cfc8,#3a3632);--brick:#c8371e;--amber:light-dark(#a86f00,#e0a526);--ok:light-dark(#2f6b3a,#6cbf7a);--alt:light-dark(#d9d5ce,#1f1c19)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 14px;font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(24px,3vw,34px);line-height:1.1;margin:0 0 10px;font-weight:800}
+h3{font-size:18px;margin:0 0 6px;line-height:1.25}
+p{margin:0 0 12px;max-width:68ch}
+a{color:inherit}
+.mute{color:var(--mute)}.small{font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg)}
+nav .scroll{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:0 max(5vw,16px);white-space:nowrap}
+nav a{text-decoration:none;font-size:14px;font-weight:600;padding:12px 10px;opacity:.85}
+nav a:hover,nav a:focus-visible{opacity:1;text-decoration:underline}
+.scroll{overflow-x:auto}.scroll a{flex:none}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.byline{font-size:15px;color:var(--mute);margin-bottom:22px}
+.hint{display:inline-flex;gap:8px;align-items:center;font-size:14px;font-weight:600;border:1.5px solid var(--ink);padding:6px 12px;border-radius:999px;margin-top:6px}
+.hint i{width:8px;height:8px;border-radius:50%;background:var(--brick)}
+.vs{border-top:3px solid var(--rule)}
+.vs .row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.vs .hd{font-size:14px;color:var(--mute);padding:8px 0}
+.vs b{font-size:clamp(24px,3.2vw,36px);font-weight:800;line-height:1}
+.vs .f b{color:var(--brick)}
+.card{position:relative;background:var(--panel);border:1px solid var(--line);padding:clamp(16px,2.4vw,26px)}
+svg.chart{width:100%;display:block;touch-action:pan-y;cursor:crosshair}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:8px 10px;border-radius:4px;white-space:nowrap;opacity:0;transition:opacity .12s;z-index:3;top:0;left:0}
+.dark .tip{background:#eeebe6;color:#111}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px)}
+.lab{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:start}
+.ctl{display:grid;gap:12px;margin:14px 0 4px}
+.ctl label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:15px;min-height:44px;min-width:58px;padding:0 12px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:4px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,a:focus-visible,circle:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;border-top:3px solid var(--rule);padding-top:12px;margin-top:14px}
+.stats div{font-size:13px;color:var(--mute)}.stats b{display:block;font-size:clamp(20px,2.6vw,28px);color:var(--ink);font-weight:800;line-height:1.1}
+.checks{border-top:3px solid var(--rule)}
+.chk{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:4px 12px;padding:11px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.chk p{grid-column:2;margin:0;font-size:14px;color:var(--mute)}
+.tag{display:inline-block;font-weight:700;font-size:13px;padding:2px 9px;border-radius:3px;color:#fff;text-align:center}
+.t-pass{background:var(--ok)}.t-warn{background:var(--amber)}.t-fail{background:var(--brick)}
+.phone{max-width:330px;margin:0 auto;background:#0f0f10;color:#f2f2f2;border-radius:38px;padding:13px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.screen{background:#1b1b1d;border-radius:28px;padding:20px 18px 22px}
+.screen .t{font-size:13px;color:#9a9a9f}
+.screen .big{font-size:32px;font-weight:800;line-height:1.1;margin-bottom:4px}
+.screen .ln{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #2c2c30;font-size:15px}
+.screen .ln span:last-child{font-weight:700;text-align:right}
+.pill{display:flex;gap:10px;align-items:center;border-radius:14px;padding:10px 12px;margin:14px 0 4px;font-size:14px;transition:background .2s}
+.pill i{width:12px;height:12px;border-radius:50%;flex:none}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.btns div{text-align:center;padding:11px;border-radius:12px;font-weight:700;font-size:14px}
+.dark{background:#111;color:#eeebe6}.dark .mute{color:#a39d95}.dark .card{background:#1c1a18;border-color:#33302c}
+input[type=range]{width:100%;accent-color:#ff6a4d;height:44px}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.read div{border-top:3px solid #eeebe6;padding-top:8px;font-size:13px;color:#a39d95}
+.read b{display:block;font-size:clamp(22px,3vw,32px);color:#eeebe6;line-height:1.1}
+.read .hit b{color:#ff6a4d}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:12px 10px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{border-bottom:3px solid var(--rule);font-size:14px;color:var(--mute);font-weight:600}
+td:first-child{font-weight:700;width:34%}
+.ask{background:var(--brick);color:#fff}
+.ask h2{font-size:clamp(40px,7vw,84px);line-height:1;margin:0 0 18px}
+.ask p{font-size:clamp(17px,2vw,20px);max-width:60ch}
+.pull{font-size:clamp(20px,2.4vw,26px);line-height:1.3;font-weight:700;border-left:4px solid var(--brick);padding-left:16px;margin:6px 0 18px}
+.why{border-top:3px solid var(--rule);margin-bottom:12px}.why div{padding:10px 0;border-bottom:1px solid var(--line)}.why p{margin:0;font-size:16px}
+.ship ol{margin:0;padding-left:1.2em}.ship li{margin-bottom:10px;max-width:68ch}
+@media(max-width:860px){.hero,.two,.lab{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start;width:auto}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute);font-weight:400}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<nav><div class="scroll">
+ <a href="#finding">Finding</a><a href="#lab">Rebuild it</a><a href="#leak">Look-ahead lab</a><a href="#card">Trust card</a><a href="#posting">Your posting</a><a href="#ask">The ask</a>
+</div></nav>
+
+<section class="band" id="finding">
+ <div class="wrap hero">
+  <div>
+   <h1>I audited the strategy on your homepage.</h1>
+   <div class="byline">Spruha Nimkar, for Aria Vikram and Tony Yamin · Quantitative Engineer application · December 2026</div>
+   <p>Your homepage example: <em>"Chip stocks broke out and the news turned positive. Bought $500 of SMH."</em> Backtest 2021–2026: +38%, 61% win rate, −9% max drop.</p>
+   <p>I rebuilt it on real SMH data, tried 48 versions, ran five integrity checks, and tested what happens when a news signal can see the future. The return holds up. The drawdown and win rate don't, and the likeliest reason is the exact bug your posting asks this hire to catch.</p>
+   <span class="hint"><i></i>Everything below is live: hover, click and drag</span>
+  </div>
+  <div class="vs">
+   <div class="row hd"><span></span><span>Your homepage</span><span>What I found</span></div>
+   <div class="row"><span>Total return, 2021–2026</span><b>+38%</b><span><b>+302%</b><br><span class="small mute">just holding SMH</span></span></div>
+   <div class="row f"><span>Max drop</span><b style="color:var(--ink)">−9%</b><span><b>−24 to −45%</b><br><span class="small mute">all 48 rebuilt versions</span></span></div>
+   <div class="row f"><span>Win rate</span><b style="color:var(--ink)">61%</b><span><b>30 to 60%</b><br><span class="small mute">median 40%</span></span></div>
+   <div class="row f"><span>Add a news filter that peeks 20 days ahead</span><b style="color:var(--ink)">−9%, 64%</b><span class="small mute">Max drop and win rate: almost exactly the homepage's.</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="lab" style="padding-top:0">
+ <div class="wrap">
+  <h2>Rebuild it yourself: 48 versions, one homepage number</h2>
+  <p class="mute">Pick a version with the buttons or click any dot. The chart, the five checks and the trust card further down all follow your choice.</p>
+  <div class="lab">
+   <div class="card">
+    <h3 id="curveTitle">Growth of $1</h3>
+    <svg id="curve" class="chart" height="320" role="img" aria-label="Growth of one dollar: holding SMH, holding the S&amp;P 500, and the selected breakout version"></svg>
+    <div class="tip" id="curveTip"></div>
+    <div class="ctl">
+     <div><label>Buy when SMH breaks its high of the last</label><div class="seg" id="c_n" role="group"></div></div>
+     <div><label>Sell when it closes below its average of the last</label><div class="seg" id="c_exit_ma" role="group"></div></div>
+     <div><label>Trailing stop</label><div class="seg" id="c_stop" role="group"></div></div>
+    </div>
+    <div class="stats" id="stats"></div>
+   </div>
+   <div>
+    <div class="card">
+     <h3>None of 48 came near a −9% drop</h3>
+     <p class="small mute">Each dot is a version. Hover to inspect, click to select. Red ring: the homepage.</p>
+     <svg id="scatter" class="chart" height="300" role="img" aria-label="Total return against max drop for 48 versions" style="cursor:pointer"></svg>
+     <div class="tip" id="scatTip"></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+     <h3>Five checks on this version</h3>
+     <div class="checks" id="checks"></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band dark" id="leak">
+ <div class="wrap lab">
+  <div class="card">
+   <h3>The breakout plus a news filter, by how much the filter knows</h3>
+   <svg id="leakChart" class="chart" height="320" role="img" aria-label="Growth of one dollar for the breakout with a news filter of chosen foresight, against holding SMH"></svg>
+   <div class="tip" id="leakTip"></div>
+   <label for="acc" style="font-weight:600;font-size:15px;display:block;margin-top:12px">How often the news filter already knows the next 20 days: <span id="accOut"></span></label>
+   <input id="acc" type="range" min="0" max="5" step="1" value="0">
+   <div class="read" id="leakRead"></div>
+  </div>
+  <div>
+   <h2>Give the news a peek at the future, and the backtest starts to look like your homepage.</h2>
+   <p>At 50% the filter knows nothing: it's a coin flip. Drag right and it increasingly "knows" whether SMH rises over the next 20 days, the way a language model that has read how 2022 ended does when it scores 2022's headlines.</p>
+   <p>Watch the max drop. At full foresight it lands on <b>−9%</b> with a <b>64%</b> win rate: the homepage's two numbers. Even 60% foresight cuts the drop from −31% to −20%.</p>
+   <p class="mute">The fix: score news only with what existed at the time (timestamped headlines, a model frozen before the test window, or a point-in-time sentiment feed), and show every backtest with and without the filter.</p>
+   <p class="small mute">A simulation of look-ahead, not Conviction's method: I can't see the real rules. Median of 25 random draws at each level, next-day fills, 5 bp costs. Full foresight also inflates the return far past +38%, so look-ahead is a likely explanation, not a proven one. It's the one a user could never spot on their own.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="card" style="background:var(--alt)">
+ <div class="wrap two" style="align-items:center">
+  <div>
+   <h2>What every user would see before they deploy</h2>
+   <p>A trust card under each backtest: the benchmark they're betting against, how many versions were tried, the chance the edge is skill and not luck, and whether the signals were scored point-in-time.</p>
+   <p class="mute">It follows the version you picked above. Three lines and a colour. It protects users, and it protects Conviction when live results differ from a backtest.</p>
+   <p class="small mute">Mock-up using this audit's numbers.</p>
+  </div>
+  <div class="phone"><div class="screen" id="phone"></div></div>
+ </div>
+</section>
+
+<section class="band" id="posting">
+ <div class="wrap">
+  <h2>Your posting, line by line</h2>
+  <p class="mute">Every requirement on the Quantitative Engineer posting, and where it shows on this page.</p>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>You asked for</th><th>Where it is</th></tr></thead>
+   <tbody id="posting-rows"></tbody>
+  </table></div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0" id="why">
+ <div class="wrap two ship">
+  <div>
+   <h2>My first 30 days</h2>
+   <ol>
+    <li><b>Week 1:</b> plug these checks into your backtest engine: next-bar fills, costs, a count of versions tried, and an automatic benchmark on every strategy.</li>
+    <li><b>Week 2:</b> ship the trust card on every backtest, and a point-in-time test for news and social signals.</li>
+    <li><b>Weeks 3–4:</b> Monte Carlo ranges for paper trading, so "live differs from backtest" is a range users saw in advance. Then the same checks for options and futures strategies.</li>
+   </ol>
+  </div>
+  <div>
+   <h2>Why me</h2>
+   <p class="pull">Agents generating strategies at scale will find spurious patterns everywhere. If the backtest layer leaks, your users lose real money. Guarding that layer is exactly my training.</p>
+   <div class="why">
+    <div><h3>Backtesting and risk</h3><p>Most of my work is figuring out whether a strategy's result is real or just luck: Monte Carlo, stress tests, VaR, expected shortfall, in Python, SQL, R and C++.</p></div>
+    <div><h3>The data side</h3><p>I've built tick-data pipelines, and right now I'm building the data layer at a small startup. Most leaks start in the data, before any model sees it.</p></div>
+    <div><h3>Still learning</h3><p>Low-latency execution. Everything else on your posting, this page already shows.</p></div>
+   </div>
+   <p class="small mute">Master's, University of Illinois Chicago · Bloomberg Market Concepts and Finance Fundamentals</p>
+  </div>
+ </div>
+</section>
+
+<section class="band ask" id="ask">
+ <div class="wrap">
+  <h2>I want this job.</h2>
+  <p>I built this because I want to build the real thing with you. Conviction puts an agent between everyday people and their money, and I want to be the person who makes sure every number it shows them is true.</p>
+  <p>Hire me as your Quantitative Engineer, and the trust card is the first thing I'll ship. I'm ready to move to San Francisco and start as soon as you'll have me.</p>
+  <p style="font-weight:700;margin-top:22px;margin-bottom:4px">Spruha Nimkar</p>
+  <p><a href="mailto:nimkarspruha17@gmail.com" style="color:#fff;font-weight:600">nimkarspruha17@gmail.com</a></p>
+ </div>
+</section>
+
+<footer class="band dark small">
+ <div class="wrap">
+  <p><b>Method.</b> Daily SMH and SPY prices adjusted for splits and dividends (Yahoo Finance), Jan 4 2021 – Dec 11 2026. Positions decided at the close and filled at the next close, 5 basis points per side. Luck: deflated Sharpe ratio (Bailey &amp; López de Prado, 2014) across all 48 versions. Unseen years: each version's Sharpe in Jan 2021 – Dec 2023 against Dec 2023 – Dec 2026. Benchmark: 800 block-bootstrap resamples of daily returns, 20-day blocks. Verdict: red on any failed check, yellow on two warnings.</p>
+  <p class="mute">Homepage figures from convictiontrade.ai as of December 11, 2026. The strategy rules are my reconstruction, not Conviction's code; the news filter is simulated.</p>
+ </div>
+</footer>
+
+<script>
+{
+const D = __DATA__;
+const V = D.versions, N = D.dates.length;
+const G = {n:[10,20,50,100], exit_ma:[10,20,50], stop:[0,0.05,0.08,0.1]};
+const LBL = {n:v=>v+' days', exit_ma:v=>v+' days', stop:v=>v?Math.round(v*100)+'%':'None'};
+const ACC = ['0.5','0.6','0.7','0.8','0.9','1.0'];
+let sel = D.chosen, acc = 0;
+
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const color = n => { const s = document.createElement('span'); s.style.color = `var(${n})`; document.body.append(s); const c = getComputedStyle(s).color; s.remove(); return c; };
+const NS = 'http://www.w3.org/2000/svg';
+const el = (t,a,txt) => { const e = document.createElementNS(NS,t); for (const k in a) e.setAttribute(k,a[k]); if (txt != null) e.textContent = txt; return e; };
+const pct = (v,d=0) => (v >= 0 ? '+' : '−') + Math.abs(v*100).toFixed(d) + '%';
+const pc = v => Math.round(v*100) + '%';
+const fmtD = s => new Date(s + 'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+const vname = v => `${v.n}-day high, ${v.exit_ma}-day exit, ${v.stop ? Math.round(v.stop*100)+'% stop' : 'no stop'}`;
+const word = {pass:'Pass',warn:'Warn',fail:'Fail'};
+const tipLines = (tip, head, lines) => { tip.replaceChildren(); const h = document.createElement('b'); h.textContent = head; tip.append(h); for (const t of lines) { const d = document.createElement('div'); d.textContent = t; tip.append(d); } };
+
+/* line chart with crosshair */
+function lineChart(svg, tip, series, dark) {
+ svg.replaceChildren();
+ const W = svg.clientWidth, H = +svg.getAttribute('height'), L = 52, R = 112, T = 14, B = 28;
+ const all = series.flatMap(s => s.d), max = Math.max(...all) * 1.05, min = Math.min(-0.4, Math.min(...all) * 1.1);
+ const x = i => L + i/(N-1)*(W-L-R), y = v => T + (max-v)/(max-min)*(H-T-B);
+ const mute = dark ? '#a39d95' : color('--mute'), line = dark ? '#33302c' : color('--line');
+ const step = max > 4 ? 2 : 1;
+ for (let v = 0; v <= max; v += step) { svg.append(el('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:line})); svg.append(el('text',{x:L-8,y:y(v)+4,'text-anchor':'end','font-size':12,fill:mute},pct(v))); }
+ for (const yr of ['2021','2022','2023','2024','2025','2026']) { const i = D.dates.findIndex(d => d.startsWith(yr)); if (i >= 0) svg.append(el('text',{x:x(i),y:H-8,'font-size':12,fill:mute},yr)); }
+ const ends = [];
+ for (const s of series) {
+  svg.append(el('path',{d:s.d.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join(''),fill:'none',stroke:s.c,'stroke-width':s.w,'stroke-linejoin':'round'}));
+  ends.push({y:y(s.d[N-1]), s});
+ }
+ ends.sort((a,b)=>a.y-b.y); for (let i = 1; i < ends.length; i++) ends[i].y = Math.max(ends[i].y, ends[i-1].y + 16);
+ for (const e of ends) svg.append(el('text',{x:W-R+8,y:e.y+4,'font-size':12,'font-weight':700,fill:e.s.c},e.s.n+' '+pct(e.s.d[N-1])));
+ const cross = el('line',{y1:T,y2:H-B,stroke:mute,'stroke-dasharray':'3 3',opacity:0}); svg.append(cross);
+ const dots = series.map(s => { const c = el('circle',{r:4.5,fill:s.c,opacity:0}); svg.append(c); return c; });
+ const move = ev => {
+  const r = svg.getBoundingClientRect(), px = ev.clientX - r.left;
+  const i = Math.max(0, Math.min(N-1, Math.round((px-L)/(W-L-R)*(N-1))));
+  cross.setAttribute('x1',x(i)); cross.setAttribute('x2',x(i)); cross.setAttribute('opacity',1);
+  series.forEach((s,k) => { dots[k].setAttribute('cx',x(i)); dots[k].setAttribute('cy',y(s.d[i])); dots[k].setAttribute('opacity',1); });
+  tipLines(tip, 'Week of ' + fmtD(D.dates[i]), series.map(s => s.n + ': ' + pct(s.d[i])));
+  const tx = x(i) + svg.offsetLeft, flip = x(i) > W/2;
+  tip.style.left = (flip ? tx - tip.offsetWidth - 12 : tx + 12) + 'px';
+  tip.style.top = (svg.offsetTop + 10) + 'px'; tip.style.opacity = 1;
+ };
+ const leave = () => { cross.setAttribute('opacity',0); dots.forEach(d=>d.setAttribute('opacity',0)); tip.style.opacity = 0; };
+ svg.onpointermove = move; svg.onpointerdown = move; svg.onpointerleave = leave;
+}
+
+/* scatter */
+function scatter() {
+ const svg = document.getElementById('scatter'), tip = document.getElementById('scatTip');
+ svg.replaceChildren();
+ const W = svg.clientWidth, H = 300, L = 52, R = 16, T = 14, B = 40;
+ const x = v => L + (v+0.5)/0.5*(W-L-R), y = v => T + (1.4-v)/1.4*(H-T-B);
+ const ink = color('--ink'), mute = color('--mute'), line = color('--line'), brick = '#c8371e';
+ for (const v of [0,.5,1]) { svg.append(el('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:line})); svg.append(el('text',{x:L-8,y:y(v)+4,'text-anchor':'end','font-size':12,fill:mute},pct(v))); }
+ for (const v of [-.5,-.4,-.3,-.2,-.1,0]) svg.append(el('text',{x:x(v),y:H-22,'text-anchor':'middle','font-size':12,fill:mute},v ? pct(v) : '0%'));
+ svg.append(el('text',{x:(L+W-R)/2,y:H-4,'text-anchor':'middle','font-size':12,fill:mute},'Max drop'));
+ svg.append(el('circle',{cx:x(-0.09),cy:y(0.38),r:10,fill:'none',stroke:brick,'stroke-width':3}));
+ svg.append(el('text',{x:x(0)-4,y:y(0.38)+30,'text-anchor':'end','font-size':13,'font-weight':700,fill:brick},'Homepage'));
+ svg.append(el('text',{x:x(0)-4,y:y(0.38)+46,'text-anchor':'end','font-size':13,fill:brick},'+38%, −9%'));
+ const order = V.map((v,i)=>i).sort((a,b) => (a===sel) - (b===sel));
+ for (const i of order) {
+  const v = V[i], on = i === sel;
+  const c = el('circle',{cx:x(v.dd),cy:y(v.ret),r:on?9:5.5,fill:on?brick:ink,'fill-opacity':on?1:.45,stroke:on?ink:'none','stroke-width':2,tabindex:0,role:'button','aria-label':vname(v)});
+  const show = () => {
+   c.setAttribute('r',9);
+   tipLines(tip, vname(v), [`Return ${pct(v.ret)} · max drop ${pct(v.dd)}`, `Win rate ${pc(v.win)} · ${v.trades} trades`, `Verdict: ${v.verdict}` + (on ? ' · selected' : ' · click to select')]);
+   const cx = x(v.dd) + svg.offsetLeft, flip = x(v.dd) > W/2;
+   tip.style.left = (flip ? cx - tip.offsetWidth - 14 : cx + 14) + 'px';
+   tip.style.top = (svg.offsetTop + y(v.ret) - 20) + 'px'; tip.style.opacity = 1;
+  };
+  const hide = () => { if (i !== sel) c.setAttribute('r',5.5); tip.style.opacity = 0; };
+  c.addEventListener('pointerenter', show); c.addEventListener('focus', show);
+  c.addEventListener('pointerleave', hide); c.addEventListener('blur', hide);
+  c.addEventListener('click', () => select(i));
+  c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(i); } });
+  svg.append(c);
+ }
+}
+
+function controls() {
+ for (const k in G) {
+  document.getElementById('c_'+k).innerHTML = G[k].map(v => `<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${V[sel][k] === v}">${LBL[k](v)}</button>`).join('');
+ }
+}
+document.querySelector('.ctl').addEventListener('click', e => {
+ const b = e.target.closest('button'); if (!b) return;
+ const want = {n:V[sel].n, exit_ma:V[sel].exit_ma, stop:V[sel].stop, [b.dataset.k]: +b.dataset.v};
+ const i = V.findIndex(v => v.n === want.n && v.exit_ma === want.exit_ma && v.stop === want.stop);
+ if (i >= 0) select(i);
+});
+
+function stats() {
+ const v = V[sel];
+ document.getElementById('stats').innerHTML = [
+  ['Return', pct(v.ret)], ['Max drop', pct(v.dd)], ['Win rate', pc(v.win)], ['Trades', v.trades]
+ ].map(([a,b]) => `<div>${a}<b>${b}</b></div>`).join('');
+ const c = v.checks;
+ const rows = [
+  ['execution','Execution',`Next-day fills and costs: ${pct(v.cagr_ideal,1)} → ${pct(v.cagr_real,1)} a year. One more day late: ${pct(v.cagr_late,1)}.`],
+  ['luck','Luck',`On its own, ${pc(v.p_naive)} likely a real edge. After counting all 48 versions tried: ${pc(v.p_real)}.`],
+  ['unseen','Unseen years',`Sharpe ${v.sr_is.toFixed(2)} in 2021–2023, ${v.sr_oos.toFixed(2)} in 2024–2026.`],
+  ['benchmark','Benchmark',`Beat simply holding SMH, risk-adjusted, in ${pc(v.beat)} of resampled histories.`],
+  ['sample','Sample size',`${v.trades} trades in six years.`]
+ ];
+ const vt = v.verdict === 'green' ? 'pass' : v.verdict === 'yellow' ? 'warn' : 'fail';
+ const vm = v.verdict === 'red' ? 'Don’t let a user deploy this without showing them why.' : v.verdict === 'yellow' ? 'Paper trade first, and show the warnings.' : 'Fine to deploy, with the card shown.';
+ document.getElementById('checks').innerHTML = rows.map(([k,n,t]) => `<div class="chk"><span class="tag t-${c[k]}">${word[c[k]]}</span><h3 style="margin:0">${n}</h3><p>${t}</p></div>`).join('') +
+  `<div class="chk" style="border:0"><span class="tag t-${vt}">${v.verdict[0].toUpperCase()+v.verdict.slice(1)}</span><h3 style="margin:0">Verdict</h3><p>${vm}</p></div>`;
+}
+
+function phone() {
+ const v = V[sel];
+ const col = v.verdict === 'red' ? ['#2a1712','#5a2a1f','#c8371e'] : v.verdict === 'yellow' ? ['#2a2210','#5a4a1f','#e0a526'] : ['#13241a','#1f5a33','#6cbf7a'];
+ const msg = v.beat < 0.5 ? `Holding SMH beat this in ${pc(1-v.beat)} of tested histories.` : `Beat holding SMH in ${pc(v.beat)} of tested histories.`;
+ document.getElementById('phone').innerHTML = `
+  <div class="t">Backtest · 2021–2026 · SMH breakout</div>
+  <div class="big">${pct(v.ret)}</div>
+  <div class="t" style="margin-bottom:8px">${vname(v)}</div>
+  <div class="ln"><span>Holding SMH, same years</span><span>${pct(D.smh_stats.total_return)}</span></div>
+  <div class="ln"><span>Versions tried</span><span>${V.length}</span></div>
+  <div class="ln"><span>Chance it's skill, not luck</span><span>${pc(v.p_real)}</span></div>
+  <div class="ln"><span>News scored point-in-time</span><span>Unverified</span></div>
+  <div class="pill" style="background:${col[0]};border:1px solid ${col[1]}"><i style="background:${col[2]}"></i>${msg}</div>
+  <div class="btns"><div style="background:#2c2c30">Paper trade first</div><div style="background:#3a3a3e;color:#9a9a9f">Deploy live</div></div>`;
+}
+
+function curve() {
+ lineChart(document.getElementById('curve'), document.getElementById('curveTip'), [
+  {n:'SMH', d:D.smh, c:color('--ink'), w:2.5},
+  {n:'S&P 500', d:D.spy, c:color('--mute'), w:2},
+  {n:'Breakout', d:V[sel].curve, c:'#c8371e', w:3}
+ ]);
+ document.getElementById('curveTitle').textContent = 'Growth of $1 · ' + vname(V[sel]);
+}
+
+function leak() {
+ const Lk = D.leak[ACC[acc]];
+ document.getElementById('accOut').textContent = Math.round(ACC[acc]*100) + '%' + (acc === 0 ? ' (knows nothing)' : acc === 5 ? ' (knows the future)' : '');
+ lineChart(document.getElementById('leakChart'), document.getElementById('leakTip'), [
+  {n:'SMH', d:D.smh, c:'#eeebe6', w:2},
+  {n:'With news', d:Lk.curve, c:'#ff6a4d', w:3}
+ ], true);
+ document.getElementById('leakRead').innerHTML = [
+  ['Return', pct(Lk.ret), false], ['Max drop', pct(Lk.dd), Lk.dd > -0.12], ['Win rate', pc(Lk.win), Lk.win >= 0.6]
+ ].map(([a,b,h]) => `<div class="${h?'hit':''}">${a}<b>${b}</b></div>`).join('');
+}
+document.getElementById('acc').addEventListener('input', e => { acc = +e.target.value; leak(); });
+
+const POST = [
+ ['Strong Python and quantitative programming','This audit: a backtest engine, a 48-version grid search, a deflated Sharpe ratio and a block bootstrap, in Python.','#lab'],
+ ['Building or researching systematic strategies','Rebuilt your homepage strategy and 47 variants, measured against two benchmarks.','#lab'],
+ ['Statistics, probability, quantitative methods','Deflated Sharpe ratio, bootstrap resampling, and a Monte Carlo simulation of a leaking news signal.','#leak'],
+ ['Large financial and time-series datasets','Tick-data pipelines I’ve built, and the data layer I’m building now at a startup. Here: six years of daily prices across two instruments.','#why'],
+ ['Designing and evaluating backtests','Next-bar fills, transaction costs, unseen-year testing, five checks and a verdict.','#lab'],
+ ['Look-ahead, survivorship, overfitting, costs, leakage','Look-ahead and leakage: the lab. Overfitting: the luck check. Costs: execution. Survivorship doesn’t bite on one ETF; it would be my first check on stock screens.','#leak'],
+ ['Markets, order types, market structure, execution','Next-day fills and delay costs modelled. Low-latency execution is my growth area, and I say so up front.','#lab'],
+ ['Data analysis and quant research tooling','pandas, NumPy, SciPy and yfinance here; Bloomberg, SQL, R and C++ in my work.','#finding']
+];
+document.getElementById('posting-rows').innerHTML = POST.map(([a,b,h]) => `<tr><td>${a}</td><td>${b} <a href="${h}">See it</a></td></tr>`).join('');
+
+function select(i) { sel = i; controls(); scatter(); stats(); phone(); curve(); }
+const drawAll = () => { scatter(); curve(); leak(); };
+controls(); stats(); phone();
+const ro = new ResizeObserver(drawAll); ro.observe(document.getElementById('curve'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawAll);
+new MutationObserver(drawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+}
+</script>
+</body>
+</html>
